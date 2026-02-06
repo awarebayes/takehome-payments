@@ -5,7 +5,7 @@ from decimal import Decimal
 from datetime import datetime
 
 from api.schemas import TransactionRequest, AdditionalItemBank, AdditionalItemCourier, AdditionalItem, PaymentMethod, AdditionalItemCard, AdditionalItemCheque
-from api.parse import parse_request
+from api.parse import validate_request, validate_request_method, validate_price_modifier
 
 def new_transaction_request(payment_method: PaymentMethod, additional_item: AdditionalItem | None) -> TransactionRequest:
     return TransactionRequest(
@@ -70,9 +70,64 @@ BANK_ITEM = AdditionalItemBank(bank="green", account_no="1234")
         ]
     ],
 )
-def test_parse_request(payment_method, additional_item, should_pass):
+def test_validate_request_method(payment_method, additional_item, should_pass):
     if should_pass:
-        parse_request(new_transaction_request(payment_method, additional_item))
+        validate_request_method(new_transaction_request(payment_method, additional_item))
     else:
         with pytest.raises(ValueError):
-            parse_request(new_transaction_request(payment_method, additional_item))
+            validate_request_method(new_transaction_request(payment_method, additional_item))
+
+
+def new_transaction_with_pricemod(payment_method: PaymentMethod, price_modifier: str) -> TransactionRequest:
+    return TransactionRequest(
+        customerId="1",
+        price=Decimal("100.00"),
+        priceModifier=Decimal(price_modifier),
+        paymentMethod=payment_method,
+        datetime=datetime.now(),
+        additionalItem=None
+    )
+
+def generate_range(payment_method: PaymentMethod, min_val: Decimal, max_val: Decimal, n: int):
+    if n < 2:
+        raise ValueError("n must be >= 2 to span the range")
+
+    cases = []
+
+    # inside range (inclusive)
+    step = (max_val - min_val) / (n - 1)
+    for i in range(n):
+        value = min_val + step * i
+        cases.append((payment_method, value, True))
+
+    # outside range
+    epsilon = Decimal("0.01")
+    cases.append((payment_method, min_val - epsilon, False))
+    cases.append((payment_method, max_val + epsilon, False))
+
+    return cases
+
+
+@pytest.mark.parametrize(
+    "payment_method, pricemod, should_pass",
+    [
+        *generate_range("CASH", Decimal("0.9"), Decimal("1.0"), 5),
+        *generate_range("CASH_ON_DELIVERY", Decimal("1.0"), Decimal("1.02"), 5),
+        *generate_range("VISA", Decimal("0.95"), Decimal("1.0"), 5),
+        *generate_range("MASTERCARD", Decimal("0.95"), Decimal("1.0"), 5),
+        *generate_range("AMEX", Decimal("0.98"), Decimal("1.01"), 5),
+        *generate_range("JCB", Decimal("0.95"), Decimal("1.0"), 5),
+        *generate_range("LINE_PAY", Decimal("1.0"), Decimal("1.0"), 2),
+        *generate_range("PAYPAY", Decimal("1.0"), Decimal("1.0"), 2),
+        *generate_range("POINTS", Decimal("1.0"), Decimal("1.0"), 2),
+        *generate_range("GRAB_PAY", Decimal("1.0"), Decimal("1.0"), 2),
+        *generate_range("BANK_TRANSFER", Decimal("1.0"), Decimal("1.0"), 2),
+        *generate_range("CHEQUE", Decimal("0.9"), Decimal("1.0"), 5),
+    ]
+)
+def test_validate_price_modifier(payment_method, pricemod, should_pass):
+    if should_pass:
+        validate_price_modifier(new_transaction_with_pricemod(payment_method, pricemod))
+    else:
+        with pytest.raises(ValueError):
+            validate_price_modifier(new_transaction_with_pricemod(payment_method, pricemod))

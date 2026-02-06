@@ -4,6 +4,8 @@ from datetime import datetime
 from typing import Literal, Union, Annotated
 from pydantic.types import StringConstraints
 
+from domain.types import PaymentMethod
+
 Last4 = Annotated[
     str,
     StringConstraints(
@@ -12,22 +14,6 @@ Last4 = Annotated[
         pattern=r"^\d{4}$",
     ),
 ]
-
-PaymentMethod = Literal[
-    "CASH",
-    "CASH_ON_DELIVERY",
-    "VISA", 
-    "MASTERCARD",
-    "AMEX", 
-    "JCB",
-    "LINE_PAY",
-    "PAYPAY",
-    "POINTS",
-    "GRAB_PAY",
-    "BANK_TRANSFER",
-    "CHEQUE"
-]
-
 
 class AdditionalItemCard(BaseModel):
     last4: Last4

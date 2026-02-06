@@ -1,8 +1,9 @@
 # Parsing of TransactionRequest
 
 from api.schemas import TransactionRequest, AdditionalItemCourier, AdditionalItemCard, AdditionalItemBank, AdditionalItemCheque
+from domain.price import get_price_mod_min, get_price_mod_max
 
-def parse_request(req: TransactionRequest) -> TransactionRequest:
+def validate_request_method(req: TransactionRequest):
     if req.paymentMethod == "CASH_ON_DELIVERY":
         if not isinstance(req.additionalItem, AdditionalItemCourier):
             raise ValueError("When cash on delivery is set, additional item should be courier info")
@@ -18,4 +19,14 @@ def parse_request(req: TransactionRequest) -> TransactionRequest:
     else:
         if req.additionalItem is not None:
             raise ValueError("Additional item should not be present if method is not in CASH_ON_DELIVERY, CARD, BANK_TRANSFER, CHEQUE")
-    return req
+
+def validate_price_modifier(req: TransactionRequest):
+    if req.priceModifier < get_price_mod_min(req.paymentMethod):
+        raise ValueError("Price modifier too low")
+    
+    if req.priceModifier > get_price_mod_max(req.paymentMethod):
+        raise ValueError("Price modifier too high")
+
+def validate_request(req: TransactionRequest):
+    validate_request_method(req)
+    validate_price_modifier(req)
