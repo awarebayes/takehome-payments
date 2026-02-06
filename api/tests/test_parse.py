@@ -5,7 +5,7 @@ from decimal import Decimal
 from datetime import datetime
 
 from api.schemas import TransactionRequest, AdditionalItemBank, AdditionalItemCourier, AdditionalItem, PaymentMethod, AdditionalItemCard, AdditionalItemCheque
-from api.validate import TransactionValidationError, validate_request_method, validate_price_modifier
+from api.validate import TransactionValidationError, validate_method, validate_price_modifier
 
 def new_transaction_request(payment_method: PaymentMethod, additional_item: AdditionalItem | None) -> TransactionRequest:
     return TransactionRequest(
@@ -72,10 +72,10 @@ BANK_ITEM = AdditionalItemBank(bank="green", account_no="1234")
 )
 def test_validate_request_method(payment_method, additional_item, should_pass):
     if should_pass:
-        validate_request_method(new_transaction_request(payment_method, additional_item))
+        validate_method(new_transaction_request(payment_method, additional_item))
     else:
         with pytest.raises(TransactionValidationError):
-            validate_request_method(new_transaction_request(payment_method, additional_item))
+            validate_method(new_transaction_request(payment_method, additional_item))
 
 
 def new_transaction_with_pricemod(payment_method: PaymentMethod, price_modifier: str) -> TransactionRequest:
@@ -111,18 +111,18 @@ def generate_range(payment_method: PaymentMethod, min_val: Decimal, max_val: Dec
 @pytest.mark.parametrize(
     "payment_method, pricemod, should_pass",
     [
-        *generate_range("CASH", Decimal("0.9"), Decimal("1.0"), 5),
-        *generate_range("CASH_ON_DELIVERY", Decimal("1.0"), Decimal("1.02"), 5),
-        *generate_range("VISA", Decimal("0.95"), Decimal("1.0"), 5),
-        *generate_range("MASTERCARD", Decimal("0.95"), Decimal("1.0"), 5),
-        *generate_range("AMEX", Decimal("0.98"), Decimal("1.01"), 5),
-        *generate_range("JCB", Decimal("0.95"), Decimal("1.0"), 5),
-        *generate_range("LINE_PAY", Decimal("1.0"), Decimal("1.0"), 2),
-        *generate_range("PAYPAY", Decimal("1.0"), Decimal("1.0"), 2),
-        *generate_range("POINTS", Decimal("1.0"), Decimal("1.0"), 2),
-        *generate_range("GRAB_PAY", Decimal("1.0"), Decimal("1.0"), 2),
-        *generate_range("BANK_TRANSFER", Decimal("1.0"), Decimal("1.0"), 2),
-        *generate_range("CHEQUE", Decimal("0.9"), Decimal("1.0"), 5),
+        *generate_range(PaymentMethod.CASH, Decimal("0.9"), Decimal("1.0"), 5),
+        *generate_range(PaymentMethod.CASH_ON_DELIVERY, Decimal("1.0"), Decimal("1.02"), 5),
+        *generate_range(PaymentMethod.VISA, Decimal("0.95"), Decimal("1.0"), 5),
+        *generate_range(PaymentMethod.MASTERCARD, Decimal("0.95"), Decimal("1.0"), 5),
+        *generate_range(PaymentMethod.AMEX, Decimal("0.98"), Decimal("1.01"), 5),
+        *generate_range(PaymentMethod.JCB, Decimal("0.95"), Decimal("1.0"), 5),
+        *generate_range(PaymentMethod.LINE_PAY, Decimal("1.0"), Decimal("1.0"), 2),
+        *generate_range(PaymentMethod.PAYPAY, Decimal("1.0"), Decimal("1.0"), 2),
+        *generate_range(PaymentMethod.POINTS, Decimal("1.0"), Decimal("1.0"), 2),
+        *generate_range(PaymentMethod.GRAB_PAY, Decimal("1.0"), Decimal("1.0"), 2),
+        *generate_range(PaymentMethod.BANK_TRANSFER, Decimal("1.0"), Decimal("1.0"), 2),
+        *generate_range(PaymentMethod.CHEQUE, Decimal("0.9"), Decimal("1.0"), 5),
     ]
 )
 def test_validate_price_modifier(payment_method, pricemod, should_pass):

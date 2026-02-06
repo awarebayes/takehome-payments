@@ -1,16 +1,15 @@
-from typing import Literal
+from enum import Enum
 
-PaymentMethod = Literal[
-    "CASH",
-    "CASH_ON_DELIVERY",
-    "VISA", 
-    "MASTERCARD",
-    "AMEX", 
-    "JCB",
-    "LINE_PAY",
-    "PAYPAY",
-    "POINTS",
-    "GRAB_PAY",
-    "BANK_TRANSFER",
-    "CHEQUE",
-]
+class PaymentMethod(str, Enum):
+    CASH = "CASH"
+    CASH_ON_DELIVERY = "CASH_ON_DELIVERY"
+    VISA = "VISA"
+    MASTERCARD = "MASTERCARD"
+    AMEX = "AMEX"
+    JCB = "JCB"
+    LINE_PAY = "LINE_PAY"
+    PAYPAY = "PAYPAY"
+    POINTS = "POINTS"
+    GRAB_PAY = "GRAB_PAY"
+    BANK_TRANSFER = "BANK_TRANSFER"
+    CHEQUE = "CHEQUE"

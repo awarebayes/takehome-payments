@@ -62,11 +62,11 @@ class ListTransactionsResponse(BaseModel):
     sales: list[ListTransactionsResponseItem]
 
 ADDITIONAL_ITEMS: dict[PaymentMethod, Type[BaseModel]] = {
-    "CASH_ON_DELIVERY": AdditionalItemCourier,
-    "VISA": AdditionalItemCard,
-    "MASTERCARD": AdditionalItemCard,
-    "AMEX": AdditionalItemCard,
-    "JCB": AdditionalItemCard,
-    "BANK_TRANSFER": AdditionalItemBank,
-    "CHEQUE": AdditionalItemCheque
+    PaymentMethod.CASH_ON_DELIVERY: AdditionalItemCourier,
+    PaymentMethod.VISA: AdditionalItemCard,
+    PaymentMethod.MASTERCARD: AdditionalItemCard,
+    PaymentMethod.AMEX: AdditionalItemCard,
+    PaymentMethod.JCB: AdditionalItemCard,
+    PaymentMethod.BANK_TRANSFER: AdditionalItemBank,
+    PaymentMethod.CHEQUE: AdditionalItemCheque
 }
