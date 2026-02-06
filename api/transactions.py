@@ -1,15 +1,17 @@
-from fastapi import APIRouter, HTTPException
-from decimal import Decimal, ROUND_HALF_UP
-from api.validate import validate_request, TransactionValidationError
-from domain.price import get_points_mod
+from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from api.validate import validate_list_request, validate_post_request, TransactionValidationError
+from domain.price import get_points_mod
 from db.session import get_db
 from db.repositories.transaction import TransactionRepository
-from fastapi import Depends
 
 from api.schemas import (
+    ListTransactionsResponseItem,
     TransactionRequest,
     TransactionResponse,
+    ListTransactionsRequest,
+    ListTransactionsResponse,
 )
 
 router = APIRouter()
@@ -23,13 +25,12 @@ async def create_transaction(
         db: AsyncSession = Depends(get_db),
     ):
     try:
-        validate_request(req)
+        validate_post_request(req)
     except TransactionValidationError as e:
         raise HTTPException(
             status_code=400,
             detail=str(e)
         )
-    
     
     new_price = req.priceModifier * req.price
     points = int(req.price * get_points_mod(req.paymentMethod))
@@ -48,3 +49,32 @@ async def create_transaction(
 
     return TransactionResponse(finalPrice=new_price, points=points)
     
+@router.get(
+    "/transactions",
+    response_model=ListTransactionsResponse
+)
+async def list_transactions(
+        req: ListTransactionsRequest = Depends(),
+        db: AsyncSession = Depends(get_db),
+    ):
+
+    try:
+        validate_list_request(req)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
+
+    repo = TransactionRepository(db)
+    rows = await repo.aggregate_by_hour(req.startDateTime, req.endDateTime)
+    sales = [
+        ListTransactionsResponseItem(
+            datetime=hour,
+            sales=sales,
+            points=points,
+        )
+        for hour, sales, points in rows
+    ]
+
+    return ListTransactionsResponse(sales=sales)
