@@ -12,5 +12,5 @@ PaymentMethod = Literal[
     "POINTS",
     "GRAB_PAY",
     "BANK_TRANSFER",
-    "CHEQUE"
+    "CHEQUE",
 ]

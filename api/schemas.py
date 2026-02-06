@@ -1,8 +1,9 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from decimal import Decimal
 from datetime import datetime
 from typing import Literal, Union, Annotated
 from pydantic.types import StringConstraints
+from typing import Type
 
 from domain.types import PaymentMethod
 
@@ -47,3 +48,25 @@ class TransactionRequest(BaseModel):
 class TransactionResponse(BaseModel):
     finalPrice: Decimal
     points: int
+
+class ListTransactionsRequest(BaseModel):
+    startDateTime: datetime
+    endDateTime: datetime
+
+class ListTransactionsResponseItem(BaseModel):
+    datetime: datetime
+    sales: Decimal
+    points: int
+
+class ListTransactionsResponse(BaseModel):
+    sales: list[ListTransactionsResponseItem]
+
+ADDITIONAL_ITEMS: dict[PaymentMethod, Type[BaseModel]] = {
+    "CASH_ON_DELIVERY": AdditionalItemCourier,
+    "VISA": AdditionalItemCard,
+    "MASTERCARD": AdditionalItemCard,
+    "AMEX": AdditionalItemCard,
+    "JCB": AdditionalItemCard,
+    "BANK_TRANSFER": AdditionalItemBank,
+    "CHEQUE": AdditionalItemCheque
+}

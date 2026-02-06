@@ -6,11 +6,56 @@ Design a http + graphql service that given payment method calculates price + poi
 Tech stack:
 
 - FastAPI
-- SqlAlchemy 2.0
-- Alembic for migrations
-- Strawberry for graphql
+- SqlAlchemy 2.0 + asyncpg
 - Postgres
-- 
+- Alembic for migrations
+- PriceMods configured in `config/pricemods.csv`
+
+## How to add a new payment option
+
+1. edit `config/pricemods.csv`
+
+```csv
+name,minmod,maxmod,pointsmod
+...
+BANK_TRANSFER,1.0,1.0,0
+CHEQUE,0.9,1.0,0
+NEW_METHOD,1.0,1.0,0
+```
+
+2. edit `domain/types.py` (optional, for IDE completions)
+
+```py
+PaymentMethod = Literal[
+    ...,
+    "BANK_TRANSFER",
+    "CHEQUE",
+    "NEW_METHOD"
+]
+```
+
+3. if your payment option needs to have `Additional items` in request
+
+Modify api/schemas.py
+
+```py
+# define what the field should look like
+class NewAdditionalItemCourier(BaseModel):
+    new_field: Literal["Courier1", "Courier2"]
+
+AdditionalItem = Union[
+    ...
+    AdditionalItemCheque,
+    AdditionalItemBank,
+    NewAdditionalItemCourier, # add in AdditionalItem type
+]
+
+# enforce NEW_METHOD to validate
+ADDITIONAL_ITEMS: dict[PaymentMethod, Type[BaseModel]] = {
+    "BANK_TRANSFER": AdditionalItemBank,
+    "NEW_METHOD": NewAdditionalItemCourier
+}
+```
 
 # TODO:
 1. remove creds from compose
