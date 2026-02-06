@@ -5,7 +5,7 @@ from api.validate import validate_list_request, validate_post_request, Transacti
 from domain.price import get_points_mod
 from db.session import get_db
 from db.repositories.transaction import TransactionRepository
-from api.graphql.schema import graphql_app
+from api.graphql.router import graphql_app
 
 from api.schemas import (
     ListTransactionsResponseItem,

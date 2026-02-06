@@ -1,14 +1,9 @@
-from fastapi import Depends
 import strawberry
-from datetime import datetime
-from decimal import Decimal
-from strawberry.fastapi import GraphQLRouter
 from strawberry.experimental.pydantic import (
     type as pydantic_type,
     input as pydantic_input,
 )
 from api.schemas import ListTransactionsResponseItem, TransactionRequest, TransactionResponse, ListTransactionsRequest, ListTransactionsResponse
-from typing import Union
 
 from api.validate import validate_list_request, validate_post_request
 from db.repositories.transaction import TransactionRepository
@@ -16,7 +11,6 @@ from db.session import get_db
 from domain.price import get_points_mod
 from strawberry.types import Info
 from sqlalchemy.ext.asyncio import AsyncSession
-
 
 @pydantic_type(model=ListTransactionsResponseItem, all_fields=True)
 class ListTransactionsResponseItemGQL:
@@ -105,13 +99,3 @@ class Query:
         return ListTransactionResponseGQL.from_pydantic(
             ListTransactionsResponse(sales=sales)
         )
-    
-async def get_context(
-    db: AsyncSession = Depends(get_db),
-):
-    return {
-        "db": db,
-    }
-    
-schema = strawberry.Schema(query=Query, mutation=Mutation)
-graphql_app = GraphQLRouter(schema, context_getter=get_context)

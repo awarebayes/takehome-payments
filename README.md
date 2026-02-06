@@ -23,7 +23,7 @@ CHEQUE,0.9,1.0,0
 NEW_METHOD,1.0,1.0,0
 ```
 
-2. edit `domain/types.py` (optional, for IDE completions)
+2. edit `domain/types.py` 
 
 ```py
 class PaymentMethod(str, Enum):
@@ -35,7 +35,7 @@ class PaymentMethod(str, Enum):
 
 3. if your payment option needs to have `Additional items` in request
 
-Modify api/schemas.py
+Modify `api/schemas.py`
 
 ```py
 # define what the field should look like
@@ -54,6 +54,17 @@ ADDITIONAL_ITEMS: dict[PaymentMethod, Type[BaseModel]] = {
     "BANK_TRANSFER": AdditionalItemBank,
     "NEW_METHOD": NewAdditionalItemCourier
 }
+```
+
+Modify `api/graphql/schema.py`
+
+```py
+@strawberry.input
+class AdditionalItemInputGQL:
+    ...
+    cheque_no: str | None = None
+    courier: str | None = None
+    new_field: str | None = None
 ```
 
 Your additional item will be serialized in postgres as JSON.
