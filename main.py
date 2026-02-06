@@ -1,11 +1,8 @@
 from fastapi import FastAPI
+from api.transactions import router as transactions_router
 
 app = FastAPI(title="REST + GraphQL API")
-
-
-def main():
-    print("Hello from takehome!")
-
-
-if __name__ == "__main__":
-    main()
+app.include_router(
+    transactions_router,
+    prefix="/api",
+)

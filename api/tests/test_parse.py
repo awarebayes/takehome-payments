@@ -5,7 +5,7 @@ from decimal import Decimal
 from datetime import datetime
 
 from api.schemas import TransactionRequest, AdditionalItemBank, AdditionalItemCourier, AdditionalItem, PaymentMethod, AdditionalItemCard, AdditionalItemCheque
-from api.parse import validate_request, validate_request_method, validate_price_modifier
+from api.validate import TransactionValidationError, validate_request_method, validate_price_modifier
 
 def new_transaction_request(payment_method: PaymentMethod, additional_item: AdditionalItem | None) -> TransactionRequest:
     return TransactionRequest(
@@ -74,7 +74,7 @@ def test_validate_request_method(payment_method, additional_item, should_pass):
     if should_pass:
         validate_request_method(new_transaction_request(payment_method, additional_item))
     else:
-        with pytest.raises(ValueError):
+        with pytest.raises(TransactionValidationError):
             validate_request_method(new_transaction_request(payment_method, additional_item))
 
 
@@ -129,5 +129,5 @@ def test_validate_price_modifier(payment_method, pricemod, should_pass):
     if should_pass:
         validate_price_modifier(new_transaction_with_pricemod(payment_method, pricemod))
     else:
-        with pytest.raises(ValueError):
+        with pytest.raises(TransactionValidationError):
             validate_price_modifier(new_transaction_with_pricemod(payment_method, pricemod))
