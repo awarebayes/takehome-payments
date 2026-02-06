@@ -4,6 +4,7 @@ from api.validate import validate_request, TransactionValidationError
 from domain.price import get_points_mod
 from sqlalchemy.ext.asyncio import AsyncSession
 from db.session import get_db
+from db.repositories.transaction import TransactionRepository
 from fastapi import Depends
 
 from api.schemas import (
@@ -29,10 +30,21 @@ async def create_transaction(
             detail=str(e)
         )
     
+    
     new_price = req.priceModifier * req.price
     points = int(req.price * get_points_mod(req.paymentMethod))
 
-    
+    repo = TransactionRepository(db)
+    await repo.create(
+        customer_id=req.customerId,
+        payment_method=req.paymentMethod,
+        occured_at=req.datetime,
+        price_original=req.price,
+        price_modifier=req.priceModifier,
+        final_price=new_price,
+        points=points,
+        meta=req.additionalItem
+    )
 
     return TransactionResponse(finalPrice=new_price, points=points)
     
