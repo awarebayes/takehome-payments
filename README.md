@@ -1,11 +1,11 @@
 # Takehome assignment
 
-
 Design a http + graphql service that given payment method calculates price + points, logs them to db, then aggregates sales/points by hour.
 
 Tech stack:
 
-- FastAPI
+- FastAPI for REST in /api
+- Strawberry for graphql
 - SqlAlchemy 2.0 + asyncpg
 - Postgres
 - Alembic for migrations
@@ -26,12 +26,11 @@ NEW_METHOD,1.0,1.0,0
 2. edit `domain/types.py` (optional, for IDE completions)
 
 ```py
-PaymentMethod = Literal[
-    ...,
-    "BANK_TRANSFER",
-    "CHEQUE",
-    "NEW_METHOD"
-]
+class PaymentMethod(str, Enum):
+    ...
+    BANK_TRANSFER = "BANK_TRANSFER"
+    CHEQUE = "CHEQUE"
+    NEW_METHOD = "NEW_METHOD"
 ```
 
 3. if your payment option needs to have `Additional items` in request
@@ -57,5 +56,8 @@ ADDITIONAL_ITEMS: dict[PaymentMethod, Type[BaseModel]] = {
 }
 ```
 
+Your additional item will be serialized in postgres as JSON.
+
 # TODO:
 1. remove creds from compose
+2. Add indexes on dates in postgres
