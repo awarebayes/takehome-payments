@@ -7,6 +7,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from dotenv import load_dotenv
+
 load_dotenv()
 
 
@@ -24,6 +25,7 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 
+
 def get_database_url() -> str:
     url = os.environ["DATABASE_URL"]
 
@@ -33,13 +35,12 @@ def get_database_url() -> str:
 
     return url
 
-from db.models import Base 
+
+from db.models import Base
+
 target_metadata = Base.metadata
 
-config.set_main_option(
-    "sqlalchemy.url",
-    get_database_url()
-)
+config.set_main_option("sqlalchemy.url", get_database_url())
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -85,9 +86,7 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
-        context.configure(
-            connection=connection, target_metadata=target_metadata
-        )
+        context.configure(connection=connection, target_metadata=target_metadata)
 
         with context.begin_transaction():
             context.run_migrations()

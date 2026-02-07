@@ -7,25 +7,26 @@ from db.models import Transaction
 from domain.types import PaymentMethod
 from decimal import Decimal
 
+
 class TransactionRepository:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
-    
+
     async def create(
-            self,
-            *,
-            customer_id: str,
-            payment_method: PaymentMethod,
-            occured_at: datetime,
-            price_original: Decimal,
-            price_modifier: Decimal,
-            final_price: Decimal,
-            points: int,
-            meta: AdditionalItem | None,
+        self,
+        *,
+        customer_id: str,
+        payment_method: PaymentMethod,
+        occured_at: datetime,
+        price_original: Decimal,
+        price_modifier: Decimal,
+        final_price: Decimal,
+        points: int,
+        meta: AdditionalItem | None,
     ) -> Transaction:
         additional_dict = {}
         if meta is not None:
-                additional_dict = meta.model_dump()
+            additional_dict = meta.model_dump()
         txn = Transaction(
             customer_id=customer_id,
             occured_at=occured_at,
@@ -50,7 +51,7 @@ class TransactionRepository:
             select(
                 func.date_trunc("hour", Transaction.occured_at).label("hour"),
                 func.sum(Transaction.final_price).label("sales"),
-                func.sum(Transaction.points).label("points")
+                func.sum(Transaction.points).label("points"),
             )
             .where(
                 Transaction.occured_at >= start,

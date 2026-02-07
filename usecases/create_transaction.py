@@ -5,6 +5,7 @@ from api.validate import validate_post_request
 from db.repositories.transaction import TransactionRepository
 from domain.price import TransactionResult, calculate_transaction
 
+
 class CreateTransactionUseCase:
     def __init__(self, db: AsyncSession):
         self.repo = TransactionRepository(db)

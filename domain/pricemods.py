@@ -6,12 +6,14 @@ from functools import lru_cache
 
 PRICEMODS_PATH = "./config/pricemods.csv"
 
+
 @dataclass
 class PriceMod:
     name: str
     min_price_mod: Decimal
     max_price_mod: Decimal
     points_mod: Decimal
+
 
 def _load_pricemods(path: str | Path) -> dict[str, PriceMod]:
     pricemods: dict[str, PriceMod] = {}

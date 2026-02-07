@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class PaymentMethod(str, Enum):
     CASH = "CASH"
     CASH_ON_DELIVERY = "CASH_ON_DELIVERY"
