@@ -11,6 +11,154 @@ Tech stack:
 - Alembic for migrations
 - PriceMods configured in `config/pricemods.csv`
 
+## How to run
+
+```
+git clone ...
+uv sync
+cp .example.env .env
+
+docker compose build
+docker compose up db 
+
+# apply migrations to db
+DATABASE_URL="postgresql+asyncpg://app_user:app_password@localhost:5432/app_db" alembic upgrade head
+# run app
+docker compose up -d
+```
+## Mutation
+
+```graphql
+mutation {
+  createTransaction(
+    input: {
+      customerId: "12345",
+      price: "100.00",
+      priceModifier: 0.95,
+      paymentMethod: MASTERCARD,
+      datetime: "2022-09-01T00:02:00Z",
+      additionalItem: {
+        last4: "1234"
+      }
+    } 
+  ) {
+    finalPrice,
+    points
+  }
+}
+```
+
+```json
+{
+	"data": {
+		"createTransaction": {
+			"finalPrice": "95.0000",
+			"points": 3
+		}
+	}
+}
+```
+
+Negative price error
+
+```json
+{
+	"data": null,
+	"errors": [
+		{
+			"message": "Price should be greater or equal to zero",
+			"locations": [
+				{
+					"line": 2,
+					"column": 3
+				}
+			],
+			"path": [
+				"createTransaction"
+			]
+		}
+	]
+}
+```
+
+Bad AdditionalItem error
+
+```json
+{
+	"data": null,
+	"errors": [
+		{
+			"message": "PaymentMethod.MASTERCARD needs additional item in the request",
+			"locations": [
+				{
+					"line": 2,
+					"column": 3
+				}
+			],
+			"path": [
+				"createTransaction"
+			]
+		}
+	]
+}
+```
+
+## Query
+
+You can go to `http://127.0.0.1:8000/api/graphql` for a gui or use your favorite client.
+
+```graphql
+query {
+  transactionsByHour(input: {
+    startDateTime: "2022-09-01T00:00:00Z",
+    endDateTime: "2022-09-01T23:59:59Z"
+  }) {
+    sales {
+      sales
+      points
+      datetime
+    }
+  }
+}
+```
+
+```json
+{
+	"data": {
+		"transactionsByHour": {
+			"sales": [
+				{
+					"sales": "570.00",
+					"points": 18,
+					"datetime": "2022-09-01T00:00:00+00:00"
+				},
+				{
+					"sales": "95.00",
+					"points": 3,
+					"datetime": "2022-09-01T01:00:00+00:00"
+				},
+				{
+					"sales": "95.00",
+					"points": 3,
+					"datetime": "2022-09-01T02:00:00+00:00"
+				},
+				{
+					"sales": "95.00",
+					"points": 3,
+					"datetime": "2022-09-01T03:00:00+00:00"
+				},
+				{
+					"sales": "95.00",
+					"points": 3,
+					"datetime": "2022-09-01T04:00:00+00:00"
+				}
+			]
+		}
+	}
+}
+```
+
+
 ## How to add a new payment option
 
 1. edit `config/pricemods.csv`
@@ -69,5 +217,19 @@ class AdditionalItemInputGQL:
 
 Your additional item will be serialized in postgres as JSON.
 
-# TODO:
-1. Add indexes on dates in postgres
+## Testing
+
+I test request validation in `api/tests`
+
+```
+❯ uv run pytest
+platform darwin -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0
+rootdir: /Users/dev/Documents/work/takehome
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collected 140 items                                                                                              
+
+api/tests/test_validate.py .................................................................................. [ 58%]
+...............................................[ 92%]
+api/tests/test_schemapy ...........[100%]
+```
