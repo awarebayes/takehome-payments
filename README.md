@@ -227,7 +227,7 @@ platform darwin -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0
 rootdir: /Users/dev/Documents/work/takehome
 configfile: pyproject.toml
 plugins: anyio-4.12.1
-collected 140 items                                                                                              
+collected 143 items
 
 api/tests/test_validate.py .................................................................................. [ 58%]
 ...............................................[ 92%]
