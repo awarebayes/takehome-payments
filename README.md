@@ -13,6 +13,22 @@ Tech stack:
 - Alembic for migrations
 - PriceMods configured in `config/pricemods.csv`
 
+```csv
+name,minmod,maxmod,pointsmod
+CASH,0.9,1.0,0.05
+CASH_ON_DELIVERY,1.0,1.02,0.05
+VISA,0.95,1.0,0.03
+MASTERCARD,0.95,1.0,0.03
+AMEX,0.98,1.01,0.02
+JCB,0.95,1.0,0.05
+LINE_PAY,1.0,1.0,0.01
+PAYPAY,1.0,1.0,0.01
+POINTS,1.0,1.0,0
+GRAB_PAY,1.0,1.0,0.01
+BANK_TRANSFER,1.0,1.0,0
+CHEQUE,0.9,1.0,0
+```
+
 ## How to run
 
 ```
