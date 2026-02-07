@@ -32,17 +32,16 @@ CHEQUE,0.9,1.0,0
 ## How to run
 
 ```
-# install uv if not installed: https://docs.astral.sh/uv/#installation
-
 git clone https://github.com/awarebayes/takehome-payments
-uv sync
-cp .example.env .env
 
+uv sync # install uv if not installed: https://docs.astral.sh/uv/#installation
+cp .example.env .env
 docker compose build
-docker compose up db 
 
 # apply migrations to db
-DATABASE_URL="postgresql+asyncpg://app_user:app_password@localhost:5432/app_db" alembic upgrade head
+docker compose up db 
+DATABASE_URL="postgresql+asyncpg://app_user:app_password@localhost:5432/app_db" uv run alembic upgrade head
+
 # run app
 docker compose up -d
 ```
@@ -267,9 +266,9 @@ platform darwin -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0
 rootdir: /Users/dev/Documents/work/takehome
 configfile: pyproject.toml
 plugins: anyio-4.12.1
-collected 143 items
+collected 146 items
 
-api/tests/test_validate.py .................................................................................. [ 58%]
-...............................................[ 92%]
-api/tests/test_schemapy ...........[100%]
+api/tests/test_schema.py [  7%]
+api/tests/test_validate.py [ 74%]
+domain/tests/test_price.py [100%]
 ```
