@@ -70,5 +70,4 @@ class AdditionalItemInputGQL:
 Your additional item will be serialized in postgres as JSON.
 
 # TODO:
-1. remove creds from compose
-2. Add indexes on dates in postgres
+1. Add indexes on dates in postgres
