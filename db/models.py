@@ -1,6 +1,6 @@
 from decimal import Decimal
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
-from sqlalchemy import Integer, String, BigInteger, Numeric, Text, TIMESTAMP, JSON, text
+from sqlalchemy import Integer, BigInteger, Numeric, Text, TIMESTAMP, JSON, text
 from datetime import datetime
 
 

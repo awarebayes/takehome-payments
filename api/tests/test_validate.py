@@ -1,4 +1,3 @@
-from pydantic import ValidationError
 import pytest
 from decimal import Decimal
 

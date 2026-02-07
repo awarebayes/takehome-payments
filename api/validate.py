@@ -1,6 +1,3 @@
-# Parsing of TransactionRequest
-from typing import Type
-
 from api.schemas import TransactionRequest, ADDITIONAL_ITEMS, ListTransactionsRequest
 from domain.price import get_price_mod_min, get_price_mod_max
 from domain.pricemods import get_pricemods

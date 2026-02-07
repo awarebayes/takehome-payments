@@ -2,17 +2,12 @@ from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.validate import (
-    validate_list_request,
-    validate_post_request,
     TransactionValidationError,
 )
-from domain.price import get_points_mod
 from db.session import get_db
-from db.repositories.transaction import TransactionRepository
 from api.graphql.router import graphql_app
 
 from api.schemas import (
-    ListTransactionsResponseItem,
     TransactionRequest,
     TransactionResponse,
     ListTransactionsRequest,

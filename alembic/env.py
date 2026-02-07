@@ -5,6 +5,7 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
+from db.models import Base
 
 from dotenv import load_dotenv
 
@@ -35,8 +36,6 @@ def get_database_url() -> str:
 
     return url
 
-
-from db.models import Base
 
 target_metadata = Base.metadata
 
