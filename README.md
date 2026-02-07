@@ -49,6 +49,8 @@ docker compose up -d
 
 You can go to `http://127.0.0.1:8000/api/graphql` for a gui or use your favorite client.
 
+<img width="1511" height="869" alt="Image" src="https://github.com/user-attachments/assets/2b800d11-b4a4-4170-ab08-33a32141edad" />
+
 ```graphql
 mutation {
   createTransaction(
