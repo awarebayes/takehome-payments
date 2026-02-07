@@ -48,7 +48,7 @@ class TransactionRepository:
     ):
         stmt = (
             select(
-                func.date_trunc("hour", Transaction.created_at).label("hour"),
+                func.date_trunc("hour", Transaction.occured_at).label("hour"),
                 func.sum(Transaction.final_price).label("sales"),
                 func.sum(Transaction.points).label("points")
             )
