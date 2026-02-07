@@ -14,6 +14,8 @@ from api.schemas import (
     ListTransactionsRequest,
     ListTransactionsResponse,
 )
+from usecases.create_transaction import CreateTransactionUseCase
+from usecases.list_transactions_by_hour import ListTransactionsByHourUseCase
 
 router = APIRouter()
 router.include_router(graphql_app, prefix="/graphql")
@@ -26,30 +28,15 @@ async def create_transaction(
         req: TransactionRequest,
         db: AsyncSession = Depends(get_db),
     ):
+    usecase = CreateTransactionUseCase(db)
     try:
-        validate_post_request(req)
+        result = await usecase.execute(req)
     except TransactionValidationError as e:
         raise HTTPException(
             status_code=400,
             detail=str(e)
         )
-    
-    new_price = req.priceModifier * req.price
-    points = int(req.price * get_points_mod(req.paymentMethod))
-
-    repo = TransactionRepository(db)
-    await repo.create(
-        customer_id=req.customerId,
-        payment_method=req.paymentMethod,
-        occured_at=req.datetime,
-        price_original=req.price,
-        price_modifier=req.priceModifier,
-        final_price=new_price,
-        points=points,
-        meta=req.additionalItem
-    )
-
-    return TransactionResponse(finalPrice=new_price, points=points)
+    return result
     
 @router.get(
     "/transactions",
@@ -59,25 +46,14 @@ async def list_transactions(
         req: ListTransactionsRequest = Depends(),
         db: AsyncSession = Depends(get_db),
     ):
-
+    usecase = ListTransactionsByHourUseCase(db)
     try:
-        validate_list_request(req)
+        result = await usecase.execute(req)
     except ValueError as e:
         raise HTTPException(
             status_code=400,
             detail=str(e)
         )
 
-    repo = TransactionRepository(db)
-    rows = await repo.aggregate_by_hour(req.startDateTime, req.endDateTime)
-    sales = [
-        ListTransactionsResponseItem(
-            datetime=hour,
-            sales=sales,
-            points=points,
-        )
-        for hour, sales, points in rows
-    ]
-
-    return ListTransactionsResponse(sales=sales)
+    return result
 

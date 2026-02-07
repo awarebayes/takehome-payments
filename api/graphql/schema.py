@@ -4,13 +4,11 @@ from strawberry.experimental.pydantic import (
     input as pydantic_input,
 )
 from api.schemas import ListTransactionsResponseItem, TransactionRequest, TransactionResponse, ListTransactionsRequest, ListTransactionsResponse
-
-from api.validate import validate_list_request, validate_post_request
-from db.repositories.transaction import TransactionRepository
-from db.session import get_db
-from domain.price import get_points_mod
 from strawberry.types import Info
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from usecases.create_transaction import CreateTransactionUseCase
+from usecases.list_transactions_by_hour import ListTransactionsByHourUseCase
 
 @pydantic_type(model=ListTransactionsResponseItem, all_fields=True)
 class ListTransactionsResponseItemGQL:
@@ -41,27 +39,13 @@ class Mutation:
         input: TransactionRequestGQL
     ) -> TransactionResponseGQL:
         req = input.to_pydantic()
-
-        validate_post_request(req)
-
-        new_price = req.priceModifier * req.price
-        points = int(req.price * get_points_mod(req.paymentMethod))
         db: AsyncSession = info.context["db"]
 
-        repo = TransactionRepository(db)
-        await repo.create(
-            customer_id=req.customerId,
-            payment_method=req.paymentMethod,
-            occured_at=req.datetime,
-            price_original=req.price,
-            price_modifier=req.priceModifier,
-            final_price=new_price,
-            points=points,
-            meta=req.additionalItem
-        )
+        usecase = CreateTransactionUseCase(db)
+        result = await usecase.execute(req)
 
         return TransactionResponseGQL.from_pydantic(
-            TransactionResponse(finalPrice=new_price, points=points)
+            TransactionResponse(finalPrice=result.final_price, points=result.points)
         )
 
 @pydantic_input(model=ListTransactionsRequest, all_fields=True)
@@ -81,21 +65,10 @@ class Query:
         input: ListTransactionRequestGQL
     ) -> ListTransactionResponseGQL:
         req = input.to_pydantic()
-        validate_list_request(req)
-        
         db: AsyncSession = info.context["db"]
-
-        repo = TransactionRepository(db)
-        rows = await repo.aggregate_by_hour(req.startDateTime, req.endDateTime)
-        sales = [
-            ListTransactionsResponseItem(
-                datetime=hour,
-                sales=sales,
-                points=points,
-            )
-            for hour, sales, points in rows
-        ]
+        usecase = ListTransactionsByHourUseCase(db)
+        result = await usecase.execute(req)
 
         return ListTransactionResponseGQL.from_pydantic(
-            ListTransactionsResponse(sales=sales)
+            result
         )

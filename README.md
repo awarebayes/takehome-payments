@@ -4,6 +4,8 @@ Design a http + graphql service that given payment method calculates price + poi
 
 Tech stack:
 
+- Clean architecture with tests (domain, usecases,api)
+- [UV](https://docs.astral.sh/uv/) for package management
 - FastAPI for REST in /api
 - Strawberry for graphql
 - SqlAlchemy 2.0 + asyncpg
@@ -14,7 +16,9 @@ Tech stack:
 ## How to run
 
 ```
-git clone ...
+# install uv if not installed: https://docs.astral.sh/uv/#installation
+
+git clone https://github.com/awarebayes/takehome-payments
 uv sync
 cp .example.env .env
 
@@ -27,6 +31,8 @@ DATABASE_URL="postgresql+asyncpg://app_user:app_password@localhost:5432/app_db" 
 docker compose up -d
 ```
 ## Mutation
+
+You can go to `http://127.0.0.1:8000/api/graphql` for a gui or use your favorite client.
 
 ```graphql
 mutation {
@@ -105,7 +111,6 @@ Bad AdditionalItem error
 
 ## Query
 
-You can go to `http://127.0.0.1:8000/api/graphql` for a gui or use your favorite client.
 
 ```graphql
 query {
@@ -158,6 +163,27 @@ query {
 }
 ```
 
+# REST
+
+```sh
+curl -X POST "http://127.0.0.1:8000/api/transactions" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "customerId": "12345",
+    "price": "100.00",
+    "priceModifier": 0.95,
+    "paymentMethod": "MASTERCARD",
+    "datetime": "2022-09-01T00:00:00Z",
+    "additionalItem": {
+      "last4": "1234"
+    }
+  }'
+
+
+curl -X GET \
+  "http://127.0.0.1:8000/api/transactions?startDateTime=2024-09-01T00:00:00Z&endDateTime=2022-09-01T23:59:59Z" \
+  -H "Accept: application/json"
+```
 
 ## How to add a new payment option
 
@@ -218,8 +244,6 @@ class AdditionalItemInputGQL:
 Your additional item will be serialized in postgres as JSON.
 
 ## Testing
-
-I test request validation in `api/tests`
 
 ```
 ❯ uv run pytest
