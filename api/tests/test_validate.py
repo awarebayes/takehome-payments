@@ -4,8 +4,8 @@ from decimal import Decimal
 
 from datetime import datetime
 
-from api.schemas import TransactionRequest, AdditionalItemBank, AdditionalItemCourier, AdditionalItem, PaymentMethod, AdditionalItemCard, AdditionalItemCheque
-from api.validate import TransactionValidationError, validate_method, validate_price_modifier
+from api.schemas import TransactionRequest, AdditionalItemBank, AdditionalItemCourier, AdditionalItem, PaymentMethod, AdditionalItemCard, AdditionalItemCheque, ListTransactionsRequest
+from api.validate import TransactionValidationError, validate_list_request, validate_method, validate_price_modifier
 
 def new_transaction_request(payment_method: PaymentMethod, additional_item: AdditionalItem | None) -> TransactionRequest:
     return TransactionRequest(
@@ -131,3 +131,24 @@ def test_validate_price_modifier(payment_method, pricemod, should_pass):
     else:
         with pytest.raises(TransactionValidationError):
             validate_price_modifier(new_transaction_with_pricemod(payment_method, pricemod))
+
+def new_list_transactions_request(start_date: str, end_date: str) -> ListTransactionsRequest:
+    return ListTransactionsRequest(
+        startDateTime=datetime.fromisoformat(start_date),
+        endDateTime=datetime.fromisoformat(end_date),
+    )
+
+@pytest.mark.parametrize(
+    "start_date, end_date, should_pass",
+    [
+        ("2022-09-01T00:00:00Z", "2022-09-01T23:59:59Z", True),
+        ("2022-09-01T00:00:00Z", "2022-09-01T00:00:00Z", True),
+        ("2022-09-01T01:00:00Z", "2022-09-01T00:00:00Z", False),
+    ],
+)
+def test_list_transactions_request(start_date, end_date, should_pass):
+    if should_pass:
+        validate_list_request(new_list_transactions_request(start_date, end_date))
+    else:
+        with pytest.raises(ValueError):
+            validate_list_request(new_list_transactions_request(start_date, end_date))
