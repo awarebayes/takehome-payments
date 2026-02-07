@@ -30,7 +30,7 @@ async def create_transaction(
         result = await usecase.execute(req)
     except TransactionValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    return result
+    return TransactionResponse(finalPrice=result.final_price, points=result.points)
 
 
 @router.get("/transactions", response_model=ListTransactionsResponse)
